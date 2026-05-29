@@ -9,7 +9,7 @@ A production-grade **multi-agent AI assistant** built with [LangGraph](https://g
 ## System Architecture
 
 ```mermaid
-%%{init: {'theme': 'neutral', 'themeVariables': { 'primaryColor': '#1a1a2e', 'edgeLabelBackground': '#ffffff'}}}%%
+%%{init: {'theme': 'neutral'}}%%
 graph TB
     subgraph Client["Client Layer"]
         H5["H5 (uni-app)"]
@@ -25,10 +25,10 @@ graph TB
     end
 
     subgraph Agent["Agent Layer (LangGraph)"]
-        Coach["Coach Agent\nSystem Prompt + Tools"]
-        Checkin["Checkin Agent\nRecord & Query"]
-        Reminder["Reminder Agent\nEmail Dispatch"]
-        SMS["SMS Agent\nPhone Auth"]
+        Coach["Coach Agent<br/>System Prompt + Tools"]
+        Checkin["Checkin Agent<br/>Record and Query"]
+        Reminder["Reminder Agent<br/>Email Dispatch"]
+        SMS["SMS Agent<br/>Phone Auth"]
     end
 
     subgraph Tools["Tool Layer"]
@@ -42,27 +42,36 @@ graph TB
     end
 
     subgraph Storage["Storage Layer"]
-        DB[("SQLite\n(Profiles / Check-ins / Meals)"]
-        CP[("LangGraph\nCheckpoint Store)"]
-        VS[("ChromaDB\n(Vector Store)"]
+        DB[("SQLite<br/>(Profiles / Check-ins / Meals)")]
+        CP[("LangGraph<br/>Checkpoint Store")]
+        VS[("ChromaDB<br/>(Vector Store)")]
     end
 
     subgraph External["External Services"]
-        LLM["LLM API\n(DashScope / ZhipuAI)"]
-        Embed["Embedding API\n(text-embedding-v3)"]
+        LLM["LLM API<br/>(DashScope / ZhipuAI)"]
+        Embed["Embedding API<br/>(text-embedding-v3)"]
         Rerank["Rerank API"]
         AMap["AMap Weather"]
         SMTP["SMTP (Email)"]
         Spug["Spug (SMS Gateway)"]
     end
 
-    H5 & MP --> Gateway
+    H5 --> Gateway
+    MP --> Gateway
     Gateway --> Agent
-    Coach & Checkin & Reminder & SMS --> Tools
+    Coach --> Tools
+    Checkin --> Tools
+    Reminder --> Tools
+    SMS --> Tools
     Coach -->|RAG Retrieval| T_RAG
     T_RAG --> VS
-    Tools --> DB & CP
-    Tools --> LLM & Embed & AMap & SMTP & Spug
+    Tools --> DB
+    Tools --> CP
+    Tools --> LLM
+    Tools --> Embed
+    Tools --> AMap
+    Tools --> SMTP
+    Tools --> Spug
     T_Image -->|Vision| LLM
     T_Weather --> AMap
     Reminder --> SMTP
@@ -101,7 +110,7 @@ sequenceDiagram
     Coach-->>API: "Lunch recorded! ~450 kcal 👍"
     API-->>User: Response
 
-    Note over Reminder: Background trigger (no check-in today + email configured)
+    Note over Reminder: Background check-in reminder trigger
     API->>Reminder: Run reminder agent
     Reminder->>Tools: send_email(...)
     Tools-->>Reminder: Email sent
@@ -131,9 +140,9 @@ sequenceDiagram
 %%{init: {'theme': 'neutral'}}%%
 flowchart LR
     subgraph Index["Offline Indexing"]
-        MD["Markdown Knowledge Base\n(data/减肥知识库.md)"]
-        Split["RecursiveCharacterTextSplitter\nchunk_size=1000, overlap=100"]
-        Embed["DashScope Embedding\ntext-embedding-v3"]
+        MD["Markdown Knowledge Base<br/>(data/ knowledge_base.md)"]
+        Split["RecursiveCharacterTextSplitter<br/>chunk_size=1000, overlap=100"]
+        Embed["DashScope Embedding<br/>text-embedding-v3"]
         Store["ChromaDB Vector Store"]
         MD --> Split --> Embed --> Store
     end
@@ -141,9 +150,9 @@ flowchart LR
     subgraph Query["Online Retrieval"]
         Q["User Question"]
         QEmb["Query Embedding"]
-        Ret["Initial Retrieval\n(top_k=20)"]
-        Rerank["DashScope Rerank\n(top_n=3)"]
-        Ctx["Context Injected\ninto System Prompt"]
+        Ret["Initial Retrieval<br/>(top_k=20)"]
+        Rerank["DashScope Rerank<br/>(top_n=3)"]
+        Ctx["Context Injected<br/>into System Prompt"]
         Q --> QEmb --> Ret
         Store --> Ret
         Ret --> Rerank --> Ctx
@@ -171,18 +180,18 @@ flowchart LR
 %%{init: {'theme': 'neutral'}}%%
 flowchart TB
     subgraph Registration["Tool Registration"]
-        DECORATE["@tool decorator\n(LangChain)"]
-        METADATA["name / description\n(schema generation)"]
-        BIND["llm.bind_tools(tools)\n→ Tool schema → LLM API"]
+        DECORATE["@tool decorator<br/>(LangChain)"]
+        METADATA["name / description<br/>(schema generation)"]
+        BIND["llm.bind_tools(tools)<br/>to Tool schema to LLM API"]
         DECORATE --> METADATA --> BIND
     end
 
     subgraph Execution["Execution Flow"]
         USER_MSG["User Message"]
         LLM_PLAN["LLM decides: tool call or direct reply"]
-        TOOL_CALL["Invoke tool function\n(with RunnableConfig)"]
+        TOOL_CALL["Invoke tool function<br/>(with RunnableConfig)"]
         TOOL_RESULT["Tool returns string result"]
-        LLM_FINAL["LLM generates final response\nfrom tool result + context"]
+        LLM_FINAL["LLM generates final response<br/>from tool result and context"]
         
         USER_MSG --> LLM_PLAN
         LLM_PLAN -->|"tool_calls detected"| TOOL_CALL
@@ -191,14 +200,14 @@ flowchart TB
     end
 
     subgraph Tools["Available Tools"]
-        T1["calculate_bmi\n(height, weight) → BMI value + range"]
-        T2["calculate_tdee\n(weight, height, age, gender, activity) → BMR + TDEE + cutting cal"]
-        T3["estimate_calories_from_image\n(image URL/Base64) → food items + calories + analysis"]
-        T4["user_profile\n(CRUD) → read/update user profile"]
-        T5["health_log\n(meal/check_in/summary) → CRUD health records"]
-        T6["get_weather_by_city\n(city) → weather + exercise advice"]
-        T7["knowledge_base\n(query) → RAG-retrieved health knowledge"]
-        T8["record_checkin / query_checkin_progress / checkin_done_today"]
+        T1["calculate_bmi<br/>(height, weight) to BMI value"]
+        T2["calculate_tdee<br/>(weight, height, age, gender, activity) to BMR, TDEE"]
+        T3["estimate_calories_from_image<br/>(image URL/Base64) to food items, calories"]
+        T4["user_profile<br/>(CRUD) read/update user profile"]
+        T5["health_log<br/>(meal/check_in/summary) CRUD health records"]
+        T6["get_weather_by_city<br/>(city) to weather and exercise advice"]
+        T7["knowledge_base<br/>(query) to RAG-retrieved health knowledge"]
+        T8["record_checkin / query_checkin_progress<br/>/ checkin_done_today"]
     end
 
     TOOL_CALL --> Tools
