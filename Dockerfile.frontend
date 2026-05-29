@@ -1,0 +1,22 @@
+ARG PYTHON_BASE_IMAGE=m.daocloud.io/docker.io/library/python:3.13-slim
+FROM ${PYTHON_BASE_IMAGE}
+ARG PIP_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/
+ARG PIP_TRUSTED_HOST=mirrors.aliyun.com
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DEFAULT_TIMEOUT=120 \
+    STREAMLIT_SERVER_PORT=8501 \
+    STREAMLIT_SERVER_ADDRESS=0.0.0.0
+
+COPY requirements-frontend.txt /app/requirements-frontend.txt
+RUN pip install --no-cache-dir --retries 10 -i ${PIP_INDEX_URL} --trusted-host ${PIP_TRUSTED_HOST} -r /app/requirements-frontend.txt
+
+COPY page.py /app/page.py
+
+EXPOSE 8501
+
+CMD ["streamlit", "run", "page.py", "--server.port=8501", "--server.address=0.0.0.0"]
+

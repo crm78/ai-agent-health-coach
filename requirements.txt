@@ -1,0 +1,27 @@
+fastapi==0.135.3
+uvicorn==0.42.0
+streamlit==1.56.0
+
+# LLM / Agent
+langchain-openai==1.1.12
+langchain-core==1.2.24
+langgraph==1.1.4
+langgraph-prebuilt==1.0.8
+langgraph-sdk==0.3.12
+langgraph-checkpoint-sqlite==3.0.3
+
+# RAG / Vector DB
+langchain-community==0.4.1
+langchain-classic==1.0.3
+langchain-text-splitters==1.1.1
+chromadb==1.5.5
+dashscope==1.25.15
+
+# Storage / Networking / Utils
+apscheduler==3.10.4
+aiosqlite==0.22.1
+httpx==0.28.1
+python-dotenv==1.2.2
+requests==2.33.1
+sseclient-py==1.9.0
+pillow==12.2.0

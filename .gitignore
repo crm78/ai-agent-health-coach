@@ -1,0 +1,40 @@
+# ===== 环境配置 =====
+.env
+.env.local
+.env.*.local
+.env.production
+
+# ===== 数据库 =====
+*.db
+*.sqlite3
+SQLite/
+chroma_db/
+
+# ===== Python =====
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# ===== IDE =====
+.idea/
+.vscode/
+.cursor/
+*.swp
+*.swo
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== 日志 =====
+*.log
+
+# ===== Docker =====
+.docker/
+
+# ===== 测试数据 =====
+backup_unused/
